@@ -83,6 +83,7 @@ class TN_Hero_Admin {
 		if ( ! $id || is_wp_error( $id ) ) {
 			wp_die( esc_html__( 'Couldn’t save the hero.', 'terra-nova' ) );
 		}
+		TN_Hero::localize_poster( $id, $model );
 		update_post_meta( $id, TN_Hero::META, wp_slash( wp_json_encode( $model ) ) );
 		update_post_meta( $id, '_tn_source', 'revslider:' . $alias );
 		wp_safe_redirect( admin_url( 'post.php?post=' . $id . '&action=edit&tn_imported=1' ) );
@@ -128,7 +129,7 @@ class TN_Hero_Admin {
 		echo '<h3>' . esc_html__( 'Background', 'terra-nova' ) . '</h3><table class="form-table" role="presentation">';
 		echo $row( __( 'Video', 'terra-nova' ), $sel( 'video_type', $v['type'], array( '' => __( 'None', 'terra-nova' ), 'vimeo' => 'Vimeo', 'youtube' => 'YouTube', 'file' => __( 'Video file (MP4)', 'terra-nova' ) ) ) . ' ' . $in( 'video_id', $v['type'] === 'file' ? $v['url'] : $v['id'], 'class="regular-text" placeholder="' . esc_attr__( 'Video ID or file URL', 'terra-nova' ) . '"' ), __( 'Plays muted on a loop, starts after the page has loaded and fades in once it’s playing.', 'terra-nova' ) ); // phpcs:ignore
 		echo $row( __( 'Play video on phones', 'terra-nova' ), '<label><input type="checkbox" name="tn[video_mobile]" value="1"' . checked( ! empty( $v['mobile'] ), true, false ) . ' /> ' . esc_html__( 'Yes (phones on cellular data that ask to save data never get the video)', 'terra-nova' ) . '</label>' ); // phpcs:ignore
-		echo $row( __( 'Picture', 'terra-nova' ), $in( 'poster', $d['bg']['poster'], 'class="large-text"' ), __( 'Shows straight away and while the video loads. Use a still from the video.', 'terra-nova' ) ); // phpcs:ignore
+		echo $row( __( 'Picture', 'terra-nova' ), $in( 'poster', $d['bg']['poster'], 'class="large-text"' ), __( 'Shows straight away and while the video loads. Use a still from the video. Pictures from other sites are copied to your Media Library with small WebP sizes for phones when you save.', 'terra-nova' ) ); // phpcs:ignore
 		echo $row( __( 'Background colour', 'terra-nova' ), $in( 'bg_color', $d['bg']['color'], 'class="small-text" style="width:100px"' ) ); // phpcs:ignore
 		echo $row(
 			__( 'Screen pattern', 'terra-nova' ),
@@ -203,8 +204,9 @@ class TN_Hero_Admin {
 			);
 			$poster = esc_url_raw( (string) $txt( 'poster' ) );
 			if ( $poster !== $d['bg']['poster'] ) {
-				$d['bg']['poster'] = $poster;
-				$d['bg']['srcset'] = '';
+				$d['bg']['poster']    = $poster;
+				$d['bg']['srcset']    = '';
+				$d['bg']['poster_id'] = 0;
 			}
 			$d['bg']['color']        = (string) $txt( 'bg_color' );
 			$d['pattern']['type']    = (string) $txt( 'pattern' );
@@ -229,7 +231,9 @@ class TN_Hero_Admin {
 				$d['layers'][ $n ]['tag'] = in_array( $lp['tag'], array( 'div', 'p', 'h1', 'h2', 'h3' ), true ) ? $lp['tag'] : 'div';
 			}
 		}
-		update_post_meta( $id, TN_Hero::META, wp_slash( wp_json_encode( TN_Hero::normalize( $d ) ) ) );
+		$d = TN_Hero::normalize( $d );
+		TN_Hero::localize_poster( $id, $d ); // Pictures from other sites are copied here (with WebP sizes).
+		update_post_meta( $id, TN_Hero::META, wp_slash( wp_json_encode( $d ) ) );
 		if ( $bad ) {
 			add_filter(
 				'redirect_post_location',

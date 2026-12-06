@@ -29,6 +29,7 @@ class TN_Hero {
 		add_shortcode( 'terra_nova_hero', array( __CLASS__, 'shortcode' ) );
 		add_action( 'vc_before_init', array( __CLASS__, 'wpbakery' ) );
 		add_action( 'template_redirect', array( __CLASS__, 'preview' ) );
+		add_action( 'wp_head', array( __CLASS__, 'preload' ), 1 );
 	}
 
 	public static function register() {
@@ -73,6 +74,7 @@ class TN_Hero {
 			'bg'      => array(
 				'color'  => '#222222',
 				'poster' => '',
+				'poster_id' => 0,               // Media Library copy of the picture (faster: same server, WebP sizes).
 				'srcset' => '',
 				'video'  => array( 'type' => '', 'id' => '', 'url' => '', 'mobile' => true ),
 				'ratio'  => 1.7778,
@@ -368,12 +370,13 @@ class TN_Hero {
 		}
 
 		// Markup.
-		$poster = esc_url( $d['bg']['poster'] );
+		$pa     = self::poster_attrs( $d );
+		$poster = $pa ? esc_url( $pa['src'] ) : '';
 		$video  = $d['bg']['video'];
 		$h      = '<style id="' . $uid . '-css">' . $out . '</style>';
 		$h     .= '<section id="' . $uid . '" class="tnh" aria-label="' . esc_attr( $label ? $label : __( 'Introduction', 'terra-nova' ) ) . '"' . ( 'fullscreen' === $hm && $d['height']['offset'] ? ' data-tn-offset="' . esc_attr( $d['height']['offset'] ) . '"' : '' ) . '>';
 		if ( $poster ) {
-			$h .= '<img class="tnh-poster" src="' . $poster . '"' . ( $d['bg']['srcset'] ? ' srcset="' . esc_attr( $d['bg']['srcset'] ) . '" sizes="100vw"' : '' ) . ' alt="" fetchpriority="high" decoding="async" data-no-lazy="1" data-skip-lazy="1" />';
+			$h .= '<img class="tnh-poster" src="' . $poster . '"' . ( $pa['srcset'] ? ' srcset="' . esc_attr( $pa['srcset'] ) . '" sizes="100vw"' : '' ) . ( $pa['w'] ? ' width="' . (int) $pa['w'] . '" height="' . (int) $pa['h'] . '"' : '' ) . ' alt="" fetchpriority="high" decoding="async" loading="eager" data-no-lazy="1" data-skip-lazy="1" />';
 		}
 		$vsrc = self::video_src( $video );
 		if ( $vsrc ) {
@@ -400,6 +403,94 @@ class TN_Hero {
 		$h .= '</section>';
 		$h .= self::script( $uid );
 		return $h;
+	}
+
+	/** The picture to show: the Media Library copy when there is one, otherwise the remote URL. */
+	public static function poster_attrs( array $d ) {
+		$id = (int) ( $d['bg']['poster_id'] ?? 0 );
+		if ( $id && wp_attachment_is_image( $id ) ) {
+			$img = wp_get_attachment_image_src( $id, 'full' );
+			if ( $img ) {
+				return array( 'src' => $img[0], 'srcset' => (string) wp_get_attachment_image_srcset( $id, 'full' ), 'w' => (int) $img[1], 'h' => (int) $img[2] );
+			}
+		}
+		if ( '' === (string) $d['bg']['poster'] ) {
+			return null;
+		}
+		return array( 'src' => $d['bg']['poster'], 'srcset' => (string) $d['bg']['srcset'], 'w' => 0, 'h' => 0 );
+	}
+
+	/**
+	 * Copy a remote picture (e.g. a Vimeo thumbnail) into the Media Library,
+	 * with WebP sizes, so phones get a small file from the site's own server.
+	 * Returns the attachment id or 0.
+	 */
+	public static function localize_poster( $hero_id, array &$d ) {
+		$url = (string) $d['bg']['poster'];
+		if ( '' === $url || (int) $d['bg']['poster_id'] ) {
+			return (int) $d['bg']['poster_id'];
+		}
+		$host = wp_parse_url( home_url(), PHP_URL_HOST );
+		if ( wp_parse_url( $url, PHP_URL_HOST ) === $host ) {
+			$aid = attachment_url_to_postid( $url );
+			if ( $aid ) {
+				$d['bg']['poster_id'] = $aid;
+				$d['bg']['srcset']    = '';
+			}
+			return $aid;
+		}
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		$tmp = download_url( $url, 30 );
+		if ( is_wp_error( $tmp ) ) {
+			return 0;
+		}
+		$info = @getimagesize( $tmp ); // phpcs:ignore
+		$ext  = array( IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp' )[ $info[2] ?? 0 ] ?? '';
+		if ( ! $ext ) {
+			wp_delete_file( $tmp );
+			return 0;
+		}
+		$webp = function ( $formats ) {
+			return array_merge( (array) $formats, array( 'image/jpeg' => 'image/webp', 'image/png' => 'image/webp' ) );
+		};
+		add_filter( 'image_editor_output_format', $webp );
+		$aid = media_handle_sideload(
+			array( 'name' => 'terra-nova-hero-' . (int) $hero_id . '.' . $ext, 'tmp_name' => $tmp ),
+			0,
+			get_the_title( $hero_id ) . ' (hero picture)'
+		);
+		remove_filter( 'image_editor_output_format', $webp );
+		if ( is_wp_error( $aid ) ) {
+			wp_delete_file( $tmp );
+			return 0;
+		}
+		$d['bg']['poster_id'] = (int) $aid;
+		$d['bg']['poster']    = (string) wp_get_attachment_url( $aid );
+		$d['bg']['srcset']    = '';
+		return (int) $aid;
+	}
+
+	/** Announce the first hero's picture at the top of <head>, so it downloads with the first paint. */
+	public static function preload() {
+		$id = 0;
+		if ( ! empty( $_GET['tn_hero_preview'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			$id = (int) $_GET['tn_hero_preview']; // phpcs:ignore WordPress.Security.NonceVerification
+		} elseif ( is_singular() ) {
+			$post = get_queried_object();
+			if ( $post && isset( $post->post_content ) && preg_match( '/\[terra_nova_hero[^\]]*\bid=["\']?(\d+)/', $post->post_content, $m ) ) {
+				$id = (int) $m[1];
+			}
+		}
+		if ( ! $id || self::CPT !== get_post_type( $id ) ) {
+			return;
+		}
+		$pa = self::poster_attrs( self::get( $id ) );
+		if ( ! $pa ) {
+			return;
+		}
+		echo '<link rel="preload" as="image" href="' . esc_url( $pa['src'] ) . '"' . ( $pa['srcset'] ? ' imagesrcset="' . esc_attr( $pa['srcset'] ) . '" imagesizes="100vw"' : '' ) . ' fetchpriority="high" />' . "\n";
 	}
 
 	private static function font_stack( $f ) {
