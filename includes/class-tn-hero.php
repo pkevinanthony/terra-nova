@@ -454,7 +454,7 @@ class TN_Hero {
 			$js .= '<script data-no-optimize="1" data-no-defer="1" data-no-minify="1" data-cfasync="false" nowprocket>'
 				. 'window.tnHero=window.tnHero||(function(){var d=document,w=window,list=[];'
 				. 'function off(h){var s=h.getAttribute("data-tn-offset");if(!s)return;var t=0;try{d.querySelectorAll(s).forEach(function(e){if(e.offsetParent!==null||getComputedStyle(e).position==="fixed")t+=e.offsetHeight;});}catch(x){}h.style.setProperty("--tn-offset",t+"px");}'
-				. 'function on(f){f.classList.add("is-on");var p=f.parentNode.querySelector(".tnh-poster");if(p)setTimeout(function(){p.style.visibility="hidden";},900);}'
+				. 'function on(f){f.classList.add("is-on");}'
 				. 'function start(h){var s=h.querySelector("[data-tn-video]");if(!s||s.done)return;s.done=1;'
 				. 'if((w.matchMedia&&w.matchMedia("(prefers-reduced-motion: reduce)").matches)||(navigator.connection&&navigator.connection.saveData))return;'
 				. 'if(s.getAttribute("data-desktop-only")&&w.innerWidth<779)return;'
@@ -466,10 +466,14 @@ class TN_Hero {
 				. 'else if(t==="youtube"&&m.event==="onStateChange"&&m.info===1){on(f);}});'
 				. 'if(t==="youtube"){f.addEventListener("load",function(){f.contentWindow.postMessage(JSON.stringify({event:"listening"}),"*");f.contentWindow.postMessage(JSON.stringify({event:"command",func:"addEventListener",args:["onStateChange"]}),"*");});}}'
 				. 'f.className="tnh-video";s.parentNode.insertBefore(f,s.nextSibling);}'
-				. 'function go(){list.forEach(start);}'
-				. 'if(d.readyState==="complete")setTimeout(go,300);else w.addEventListener("load",function(){setTimeout(go,300);});'
+				// The poster shows at once; the video waits until 3 s after the page has loaded (or the first
+				// scroll, tap or key press after load), so its download never competes with the first paint.
+				. 'var loaded=false,started=false,ev=["scroll","pointerdown","touchstart","keydown","wheel"];'
+				. 'function go(){if(started||!loaded)return;started=true;ev.forEach(function(e){w.removeEventListener(e,go,{passive:true});});list.forEach(start);}'
+				. 'function ready(){loaded=true;ev.forEach(function(e){w.addEventListener(e,go,{passive:true});});setTimeout(go,3000);}'
+				. 'if(d.readyState==="complete")ready();else w.addEventListener("load",ready);'
 				. 'var rt;w.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){list.forEach(off);},150);});'
-				. 'return{add:function(id){var h=d.getElementById(id);if(!h)return;off(h);list.push(h);if(d.readyState==="complete")setTimeout(function(){start(h);},300);}};})();'
+				. 'return{add:function(id){var h=d.getElementById(id);if(!h)return;off(h);list.push(h);if(started)start(h);}};})();'
 				. '</script>';
 		}
 		$js .= '<script data-no-optimize="1" data-no-defer="1" data-no-minify="1" data-cfasync="false" nowprocket>tnHero.add(' . wp_json_encode( $uid ) . ');</script>';

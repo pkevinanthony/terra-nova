@@ -4,7 +4,7 @@ Tags: hero, video background, slider, performance, page builder
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -34,6 +34,9 @@ Terra Nova → Import slider reads how a Slider Revolution 6 slider looks on you
 * "Preview on the site" on the hero's edit screen shows it inside your theme's header and footer.
 
 == Changelog ==
+
+= 0.1.1 =
+* Hero: the video now starts 3 seconds after the page has loaded (or at the first scroll or tap), so it never slows the first paint. The picture shows straight away and stays under the video.
 
 = 0.1.0 =
 * First release: Hero (video/picture headers with screen patterns, responsive text and buttons, fade-in) and the Slider Revolution importer.
