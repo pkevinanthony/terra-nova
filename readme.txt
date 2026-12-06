@@ -1,0 +1,39 @@
+=== Terra Nova ===
+Contributors: terranova
+Tags: hero, video background, slider, performance, page builder
+Requires at least: 6.2
+Tested up to: 7.1
+Requires PHP: 7.4
+Stable tag: 0.1.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Lightweight page and content enhancements. The companion to Terra Firma: Terra Firma makes the site run better behind the scenes, Terra Nova makes the pages themselves better.
+
+== Description ==
+
+= Hero =
+
+Full-screen video or picture headers with a headline, subtitle and button, built from plain HTML and CSS (about 10 KB, no libraries).
+
+* The picture shows immediately; the video (Vimeo, YouTube or an MP4 file) starts after the page has loaded and fades in only once it's actually playing, so there's never a black flash.
+* Screen patterns (fine dots, dots, lines, grid) over the video soften compression blocks and give a filmic look. Plus an optional colour wash.
+* Text and buttons are placed per screen size (desktop, notebook, tablet, phone) and shrink with the hero the same way Slider Revolution does, using CSS container units — no layout JavaScript.
+* Fills the screen below the site header (it measures the header before the first paint), keeps a design shape, or uses a fixed height.
+* Can use your theme's own button classes, so buttons look and hover exactly like the rest of the site.
+* Respects "reduce motion" and "save data" settings. Its small script is marked so caching and optimisation plugins leave it alone.
+
+= Import from Slider Revolution =
+
+Terra Nova → Import slider reads how a Slider Revolution 6 slider looks on your site today — video, picture, overlay pattern, text, fonts, positions on each screen size and the fade-in timing — and creates a matching hero. Your slider isn't changed. Only the first slide is imported; picture and shape layers aren't yet.
+
+= Using a hero =
+
+* Shortcode: [terra_nova_hero id="123"]
+* WPBakery: the "Terra Nova Hero" element.
+* "Preview on the site" on the hero's edit screen shows it inside your theme's header and footer.
+
+== Changelog ==
+
+= 0.1.0 =
+* First release: Hero (video/picture headers with screen patterns, responsive text and buttons, fade-in) and the Slider Revolution importer.
