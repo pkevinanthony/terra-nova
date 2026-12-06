@@ -20,10 +20,17 @@ define( 'TN_FILE', __FILE__ );
 define( 'TN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'TN_URL', plugin_dir_url( __FILE__ ) );
 
+// Updates come from GitHub releases until licensing is added.
+if ( ! defined( 'TN_UPDATE_REPO' ) ) {
+	define( 'TN_UPDATE_REPO', 'pkevinanthony/terra-nova' );
+}
+
 require_once TN_DIR . 'includes/class-tn-hero.php';
 require_once TN_DIR . 'includes/class-tn-rs-import.php';
+require_once TN_DIR . 'includes/class-tn-updater.php';
 
 TN_Hero::init();
+TN_Updater::init();
 
 if ( is_admin() ) {
 	require_once TN_DIR . 'includes/class-tn-hero-admin.php';

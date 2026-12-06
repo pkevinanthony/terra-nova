@@ -37,3 +37,4 @@ Terra Nova → Import slider reads how a Slider Revolution 6 slider looks on you
 
 = 0.1.0 =
 * First release: Hero (video/picture headers with screen patterns, responsive text and buttons, fade-in) and the Slider Revolution importer.
+* Automatic updates from GitHub releases, with "Check for updates" on the Plugins page.
