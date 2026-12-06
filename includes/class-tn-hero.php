@@ -80,6 +80,7 @@ class TN_Hero {
 				'ratio'  => 1.7778,
 			),
 			'overlay' => array( 'color' => '', 'opacity' => 0 ),
+			'filter'  => '',                   // Photo filter on the picture and video (Slider Revolution's Instagram-style filters).
 			'pattern' => array( 'type' => '', 'color' => '#000000', 'opacity' => 1 ),
 			'animate' => true,
 			'layers'  => array(),
@@ -197,6 +198,38 @@ class TN_Hero {
 		return preg_match( '/^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|transparent)$/i', $c ) ? $c : '';
 	}
 
+	/**
+	 * Instagram-style photo filters (the CSSgram set Slider Revolution uses):
+	 * name => [ CSS filter, overlay background, blend mode, overlay opacity ].
+	 */
+	public static function filters() {
+		return array(
+			'1977'      => array( 'contrast(1.1) brightness(1.1) saturate(1.3)', 'rgba(243,106,188,.3)', 'screen', 1 ),
+			'aden'      => array( 'contrast(.9) brightness(1.2) saturate(.85) hue-rotate(20deg)', 'linear-gradient(to right,rgba(66,10,14,.2),transparent)', 'darken', 1 ),
+			'brooklyn'  => array( 'contrast(.9) brightness(1.1)', 'radial-gradient(circle,rgba(168,223,193,.4) 70%,#c4b7c8)', 'overlay', 1 ),
+			'clarendon' => array( 'contrast(1.2) saturate(1.35)', 'rgba(127,187,227,.2)', 'overlay', 1 ),
+			'earlybird' => array( 'contrast(.9) sepia(.2)', 'radial-gradient(circle,#d0ba8e 20%,#360309 85%,#1d0210 100%)', 'overlay', 1 ),
+			'gingham'   => array( 'brightness(1.05) hue-rotate(-10deg)', '#e6e6fa', 'soft-light', 1 ),
+			'hudson'    => array( 'brightness(1.2) contrast(.9) saturate(1.1)', 'radial-gradient(circle,#a6b1ff 50%,#342134)', 'multiply', .5 ),
+			'inkwell'   => array( 'sepia(.3) contrast(1.1) brightness(1.1) grayscale(1)', '', '', 0 ),
+			'lofi'      => array( 'saturate(1.1) contrast(1.5)', 'radial-gradient(circle,transparent 70%,#222 150%)', 'multiply', 1 ),
+			'maven'     => array( 'sepia(.25) brightness(.95) contrast(.95) saturate(1.5)', 'rgba(3,230,26,.2)', 'hue', 1 ),
+			'mayfair'   => array( 'contrast(1.1) saturate(1.1)', 'radial-gradient(circle at 40% 40%,rgba(255,255,255,.8),rgba(255,200,200,.6),#111 60%)', 'overlay', .4 ),
+			'moon'      => array( 'grayscale(1) contrast(1.1) brightness(1.1)', '#383838', 'lighten', 1 ),
+			'nashville' => array( 'sepia(.2) contrast(1.2) brightness(1.05) saturate(1.2)', 'rgba(0,70,150,.4)', 'lighten', 1 ),
+			'perpetua'  => array( '', 'linear-gradient(to bottom,#005b9a,#e6c13d)', 'soft-light', .5 ),
+			'reyes'     => array( 'sepia(.22) brightness(1.1) contrast(.85) saturate(.75)', '#efcdad', 'soft-light', .5 ),
+			'rise'      => array( 'brightness(1.05) sepia(.2) contrast(.9) saturate(.9)', 'radial-gradient(circle,rgba(232,197,152,.8),transparent 90%)', 'overlay', .6 ),
+			'slumber'   => array( 'saturate(.66) brightness(1.05)', 'rgba(125,105,24,.5)', 'soft-light', 1 ),
+			'stinson'   => array( 'contrast(.75) saturate(.85) brightness(1.15)', 'rgba(240,149,128,.2)', 'soft-light', 1 ),
+			'toaster'   => array( 'contrast(1.5) brightness(.9)', 'radial-gradient(circle,#804e0f,#3b003b)', 'screen', 1 ),
+			'valencia'  => array( 'contrast(1.08) brightness(1.08) sepia(.08)', '#3a0339', 'exclusion', .5 ),
+			'walden'    => array( 'brightness(1.1) hue-rotate(-10deg) sepia(.3) saturate(1.6)', '#0044cc', 'screen', .3 ),
+			'willow'    => array( 'grayscale(.5) contrast(.95) brightness(.9)', '#d8cdcb', 'color', 1 ),
+			'xpro2'     => array( 'sepia(.3)', 'radial-gradient(circle,#e6e7e0 40%,rgba(43,42,161,.6) 110%)', 'color-burn', 1 ),
+		);
+	}
+
 	/** The see-through dot or line pattern laid over the video (hides compression blocks). */
 	public static function pattern_css( array $p ) {
 		$color = self::color( $p['color'] ?? '' );
@@ -251,6 +284,15 @@ class TN_Hero {
 		$css[0][ "$sel .tnh-video.is-on" ] = 'opacity:1;';
 		if ( self::color( $d['overlay']['color'] ) && (float) $d['overlay']['opacity'] > 0 ) {
 			$css[0][ "$sel .tnh-overlay" ] = $fill . 'z-index:3;background:' . self::color( $d['overlay']['color'] ) . ';opacity:' . self::n( min( 1, (float) $d['overlay']['opacity'] ) ) . ';';
+		}
+		$flt = self::filters()[ ltrim( strtolower( (string) $d['filter'] ), '_' ) ] ?? null;
+		if ( $flt ) {
+			if ( $flt[0] ) {
+				$css[0][ "$sel .tnh-poster,$sel .tnh-video" ] = 'filter:' . $flt[0] . ';';
+			}
+			if ( $flt[1] ) {
+				$css[0][ "$sel .tnh-filter" ] = $fill . 'z-index:3;pointer-events:none;background:' . $flt[1] . ';mix-blend-mode:' . $flt[2] . ';opacity:' . self::n( $flt[3] ) . ';';
+			}
 		}
 		$pat = self::pattern_css( $d['pattern'] );
 		if ( $pat ) {
@@ -381,6 +423,9 @@ class TN_Hero {
 		$vsrc = self::video_src( $video );
 		if ( $vsrc ) {
 			$h .= '<div class="tnh-video-slot" data-tn-video="' . esc_attr( $video['type'] ) . '" data-src="' . esc_url( $vsrc ) . '"' . ( empty( $video['mobile'] ) ? ' data-desktop-only="1"' : '' ) . ' hidden></div>';
+		}
+		if ( isset( $css[0][ "$sel .tnh-filter" ] ) ) {
+			$h .= '<div class="tnh-filter" aria-hidden="true"></div>';
 		}
 		if ( isset( $css[0][ "$sel .tnh-overlay" ] ) ) {
 			$h .= '<div class="tnh-overlay" aria-hidden="true"></div>';

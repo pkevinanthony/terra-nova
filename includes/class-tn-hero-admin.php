@@ -137,6 +137,11 @@ class TN_Hero_Admin {
 				. ' ' . $in( 'pattern_color', $d['pattern']['color'], 'style="width:100px"' ) . ' ' . esc_html__( 'opacity', 'terra-nova' ) . ' ' . $in( 'pattern_opacity', $d['pattern']['opacity'], 'style="width:60px"' ),
 			__( 'A fine see-through pattern over the video softens compression blocks and gives a filmic look.', 'terra-nova' )
 		); // phpcs:ignore
+		$fo = array( '' => __( 'None', 'terra-nova' ) );
+		foreach ( array_keys( TN_Hero::filters() ) as $fk ) {
+			$fo[ $fk ] = ucfirst( $fk );
+		}
+		echo $row( __( 'Photo filter', 'terra-nova' ), $sel( 'filter', $d['filter'], $fo ), __( 'Instagram-style colour treatment for the picture and video (the same filters Slider Revolution offers).', 'terra-nova' ) ); // phpcs:ignore
 		echo $row( __( 'Colour wash', 'terra-nova' ), $in( 'overlay_color', $d['overlay']['color'], 'style="width:100px" placeholder="#000000"' ) . ' ' . esc_html__( 'opacity', 'terra-nova' ) . ' ' . $in( 'overlay_opacity', $d['overlay']['opacity'], 'style="width:60px"' ), __( 'A tint over the video to make text easier to read. 0 = none.', 'terra-nova' ) ); // phpcs:ignore
 		echo '</table><h3>' . esc_html__( 'Size', 'terra-nova' ) . '</h3><table class="form-table" role="presentation">';
 		echo $row( __( 'Height', 'terra-nova' ), $sel( 'height_mode', $d['height']['mode'], array( 'fullscreen' => __( 'Fill the screen below the header', 'terra-nova' ), 'auto' => __( 'Keep the design’s shape', 'terra-nova' ), 'fixed' => __( 'Fixed height', 'terra-nova' ) ) ) ); // phpcs:ignore
@@ -217,6 +222,7 @@ class TN_Hero_Admin {
 			$d['height']['mode']     = in_array( $txt( 'height_mode' ), array( 'fullscreen', 'auto', 'fixed' ), true ) ? $txt( 'height_mode' ) : 'fullscreen';
 			$d['height']['offset']   = (string) $txt( 'offset' );
 			$d['animate']            = ! empty( $p['animate'] );
+			$d['filter']             = isset( TN_Hero::filters()[ (string) $txt( 'filter' ) ] ) ? (string) $txt( 'filter' ) : '';
 		}
 		foreach ( (array) ( $p['layers'] ?? array() ) as $n => $lp ) {
 			if ( ! isset( $d['layers'][ $n ] ) || ! is_array( $lp ) ) {

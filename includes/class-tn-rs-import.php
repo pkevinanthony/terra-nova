@@ -82,6 +82,12 @@ class TN_RS_Import {
 			return new WP_Error( 'tn_rs_slide', __( 'The slider has no slides.', 'terra-nova' ) );
 		}
 
+		// Photo filter (Instagram-style) on the slide's picture and video.
+		$mf = strtolower( ltrim( (string) $slide->getAttribute( 'data-mediafilter' ), '_' ) );
+		if ( $mf && isset( TN_Hero::filters()[ $mf ] ) ) {
+			$d['filter'] = $mf;
+		}
+
 		// Background image (or the video's thumbnail).
 		$img = $xp->query( './/img[contains(@class,"rev-slidebg")]', $slide )->item( 0 );
 		if ( $img ) {
