@@ -201,9 +201,9 @@ class TN_Hero {
 	/**
 	 * Photo filters, exactly as Slider Revolution 6 defines them (CSSgram):
 	 * name => [ CSS filter, [ after: background, blend, opacity ], [ before: background, blend, opacity ] ].
-	 * Like Slider Revolution, they apply to the picture only (a playing video
-	 * covers it) and the colour layers are stretched to 5× the hero, so mostly
-	 * their centre tint shows.
+	 * As in Slider Revolution, the filter itself tints both the picture and the
+	 * video, while the colour layers sit on the picture only (under the video)
+	 * and are stretched to 5× the hero, so mostly their centre tint shows.
 	 */
 	public static function filters() {
 		return array(
@@ -288,7 +288,7 @@ class TN_Hero {
 		$flt = self::filters()[ ltrim( strtolower( (string) $d['filter'] ), '_' ) ] ?? null;
 		if ( $flt ) {
 			if ( $flt[0] ) {
-				$css[0][ "$sel .tnh-poster" ] = ( $css[0][ "$sel .tnh-poster" ] ?? '' ) . 'filter:' . $flt[0] . ';';
+				$css[0][ "$sel .tnh-poster,$sel .tnh-video" ] = 'filter:' . $flt[0] . ';';
 			}
 			foreach ( array( 'b' => $flt[2], 'a' => $flt[1] ) as $k => $o ) {
 				if ( $o ) {
