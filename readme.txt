@@ -4,7 +4,7 @@ Tags: hero, video background, slider, performance, page builder
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.3
+Stable tag: 0.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -34,6 +34,9 @@ Terra Nova → Import slider reads how a Slider Revolution 6 slider looks on you
 * "Preview on the site" on the hero's edit screen shows it inside your theme's header and footer.
 
 == Changelog ==
+
+= 0.1.4 =
+* Hero: photo filters now match Slider Revolution exactly: its own filter values (including two-layer filters such as Nashville and Rise), applied to the picture only — a playing video stays unfiltered — with the colour layers stretched the same way.
 
 = 0.1.3 =
 * Hero: Instagram-style photo filters (X-Pro II, Clarendon, Valencia and the rest of the set Slider Revolution uses), on the picture and the video. The importer brings them across.
