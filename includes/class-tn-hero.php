@@ -89,7 +89,10 @@ class TN_Hero {
 
 	public static function layer_defaults() {
 		return array(
-			'type'     => 'text',      // text | button.
+			'type'     => 'text',      // text | button | shape.
+			'bg'       => '',          // Shape colour (any CSS background).
+			'radius'   => '',          // Shape corner rounding.
+			'opacity'  => 1,           // Shape opacity.
 			'tag'      => 'div',
 			'html'     => '',
 			'link'     => '',
@@ -321,6 +324,10 @@ class TN_Hero {
 			if ( self::color( $l['color'] ) ) {
 				$base .= 'color:' . self::color( $l['color'] ) . ';';
 			}
+			if ( 'shape' === $l['type'] ) {
+				$bgv = trim( preg_replace( '/[;{}<>]/', '', (string) $l['bg'] ) );
+				$base .= ( '' !== $bgv ? 'background:' . $bgv . ';' : '' ) . ( '' !== (string) $l['radius'] ? 'border-radius:' . esc_attr( preg_replace( '/[;{}]/', '', (string) $l['radius'] ) ) . ';' : '' ) . ( (float) $l['opacity'] < 1 ? 'filter:opacity(' . self::n( max( 0, (float) $l['opacity'] ) ) . ');' : '' ) . 'pointer-events:none;';
+			}
 			if ( $anim ) {
 				$base .= 'opacity:0;animation:tnh-in ' . (int) $l['anim']['duration'] . 'ms cubic-bezier(.37,0,.63,1) ' . (int) $l['anim']['delay'] . 'ms forwards;';
 			}
@@ -330,7 +337,7 @@ class TN_Hero {
 				$p  = '';
 				$st = ! empty( $l['scale_text'] );
 				$so = ! empty( $l['scale_offsets'] );
-				if ( 'button' !== $l['type'] || '' === $l['class'] ) {
+				if ( 'shape' !== $l['type'] && ( 'button' !== $l['type'] || '' === $l['class'] ) ) {
 					$p .= 'font-size:' . self::sc( self::lv( $l['size'], $i ), $i, $d, $st ) . ';';
 					$p .= 'line-height:' . self::sc( self::lv( $l['lh'], $i ), $i, $d, $st ) . ';';
 					$p .= 'letter-spacing:' . self::sc( self::lv( $l['ls'], $i ), $i, $d, $st ) . ';';
@@ -439,9 +446,14 @@ class TN_Hero {
 			$h .= '<div class="tnh-pattern" aria-hidden="true"></div>';
 		}
 		foreach ( $d['layers'] as $n => $l ) {
+			if ( count( array_unique( array_map( 'intval', (array) $l['hide'] ) ) ) >= 4 ) {
+				continue; // Hidden on every screen size.
+			}
 			$tag  = in_array( $l['tag'], array( 'h1', 'h2', 'h3', 'p', 'div' ), true ) ? $l['tag'] : 'div';
 			$html = self::kses( $l['html'] );
-			if ( 'button' === $l['type'] ) {
+			if ( 'shape' === $l['type'] ) {
+				$h .= '<div class="tnh-l' . $n . '" aria-hidden="true"></div>';
+			} elseif ( 'button' === $l['type'] ) {
 				$cls = trim( ( $l['class'] ? $l['class'] : 'tnh-btn' ) );
 				$a   = '<a class="' . esc_attr( $cls ) . '" href="' . esc_url( $l['link'] ? $l['link'] : '#' ) . '"' . ( '_blank' === $l['target'] ? ' target="_blank" rel="noopener"' : '' ) . '>' . $html . '</a>';
 				$h  .= '<div class="tnh-l' . $n . '">' . $a . '</div>';

@@ -155,8 +155,8 @@ class TN_RS_Import {
 
 	private static function layer( DOMElement $el, DOMDocument $doc, DOMXPath $xp ) {
 		$type = $el->getAttribute( 'data-type' );
-		if ( ! in_array( $type, array( 'text', 'button' ), true ) ) {
-			return null; // Images and shapes aren't imported yet.
+		if ( ! in_array( $type, array( 'text', 'button', 'shape' ), true ) ) {
+			return null; // Image layers aren't imported yet.
 		}
 		$l     = TN_Hero::layer_defaults();
 		$xy    = self::kv( $el->getAttribute( 'data-xy' ) );
@@ -226,6 +226,25 @@ class TN_RS_Import {
 			'duration' => isset( $f1['sp'] ) ? (int) $f1['sp'][0] : 300,
 		);
 
+		if ( 'shape' === $type ) {
+			$l['type'] = 'shape';
+			if ( preg_match( '/background(?:-color)?:\s*([^;]+)/i', $style, $m ) ) {
+				$l['bg'] = trim( $m[1] );
+			}
+			if ( preg_match( '/border-radius:\s*([^;]+)/i', $style, $m ) ) {
+				$l['radius'] = trim( $m[1] );
+			}
+			if ( preg_match( '/(?:^|;)\s*opacity:\s*([\d.]+)/i', $style, $m ) ) {
+				$l['opacity'] = (float) $m[1];
+			}
+			$bgc = $el->getAttribute( 'data-bgcol' );
+			if ( $bgc && empty( $l['bg'] ) ) {
+				$l['bg'] = $bgc;
+			}
+			$l['html'] = '';
+			return $l;
+		}
+
 		// A link inside a text layer becomes a button that keeps the theme's own button classes.
 		$a = $xp->query( './/a', $el )->item( 0 );
 		if ( $a && preg_match( '/button|btn/i', (string) $a->getAttribute( 'class' ) ) ) {
@@ -261,8 +280,11 @@ class TN_RS_Import {
 		return array_map(
 			function ( $v ) use ( $allow_auto ) {
 				$v = trim( (string) $v );
-				if ( $allow_auto && ( 'auto' === $v || '' === $v || '100%' === $v ) ) {
+				if ( $allow_auto && ( 'auto' === $v || '' === $v ) ) {
 					return 'auto';
+				}
+				if ( $allow_auto && preg_match( '/^-?[\d.]+%$/', $v ) ) {
+					return $v; // Percentages stay percentages.
 				}
 				return (float) preg_replace( '/[^\d.\-]/', '', $v );
 			},
