@@ -180,9 +180,8 @@ class TN_RS_Import {
 		if ( isset( $text['ls'] ) ) {
 			$l['ls'] = self::nums( $text['ls'] );
 		}
-		if ( isset( $text['a'] ) ) {
-			$l['align'] = $text['a'];
-		}
+		// Slider Revolution aligns text left unless the layer says otherwise.
+		$l['align'] = isset( $text['a'] ) ? $text['a'] : array( 'left' );
 		if ( isset( $text['fw'] ) ) {
 			$l['weight'] = (int) $text['fw'][0];
 		}
