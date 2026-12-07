@@ -83,6 +83,7 @@ class TN_Hero {
 			'filter'  => '',                   // Photo filter on the picture and video (Slider Revolution's Instagram-style filters).
 			'pattern' => array( 'type' => '', 'color' => '#000000', 'opacity' => 1 ),
 			'animate' => true,
+			'stretch' => true,                 // Break out of the page column to the full window width.
 			'layers'  => array(),
 		);
 	}
@@ -263,6 +264,10 @@ class TN_Hero {
 		// Root and background.
 		$bg   = self::color( $d['bg']['color'] ) ? self::color( $d['bg']['color'] ) : '#222';
 		$root = "position:relative;width:100%;overflow:hidden;container-type:size;background:$bg;isolation:isolate;";
+		if ( ! empty( $d['stretch'] ) ) {
+			// Full window width even inside a boxed column (--tn-vw is the width without the scrollbar).
+			$root .= 'width:var(--tn-vw,100vw);max-width:none;margin-left:calc(50% - var(--tn-vw,100vw) / 2);margin-right:calc(50% - var(--tn-vw,100vw) / 2);';
+		}
 		$hm   = $d['height']['mode'];
 		$css[0][ $sel ] = $root;
 		for ( $i = 0; $i < 4; $i++ ) {
@@ -606,7 +611,7 @@ class TN_Hero {
 			self::$script_done = true;
 			$js .= '<script data-no-optimize="1" data-no-defer="1" data-no-minify="1" data-cfasync="false" nowprocket>'
 				. 'window.tnHero=window.tnHero||(function(){var d=document,w=window,list=[];'
-				. 'function off(h){var s=h.getAttribute("data-tn-offset");if(!s)return;var t=0;try{d.querySelectorAll(s).forEach(function(e){if(e.offsetParent!==null||getComputedStyle(e).position==="fixed")t+=e.offsetHeight;});}catch(x){}h.style.setProperty("--tn-offset",t+"px");}'
+				. 'function off(h){d.documentElement.style.setProperty("--tn-vw",d.documentElement.clientWidth+"px");var s=h.getAttribute("data-tn-offset");if(!s)return;var t=0;try{d.querySelectorAll(s).forEach(function(e){if(e.offsetParent!==null||getComputedStyle(e).position==="fixed")t+=e.offsetHeight;});}catch(x){}h.style.setProperty("--tn-offset",t+"px");}'
 				. 'function on(f){f.classList.add("is-on");}'
 				. 'function start(h){var s=h.querySelector("[data-tn-video]");if(!s||s.done)return;s.done=1;'
 				. 'if((w.matchMedia&&w.matchMedia("(prefers-reduced-motion: reduce)").matches)||(navigator.connection&&navigator.connection.saveData))return;'

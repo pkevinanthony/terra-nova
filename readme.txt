@@ -4,7 +4,7 @@ Tags: hero, video background, slider, performance, page builder
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.7
+Stable tag: 0.1.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -34,6 +34,9 @@ Terra Nova → Import slider reads how a Slider Revolution 6 slider looks on you
 * "Preview on the site" on the hero's edit screen shows it inside your theme's header and footer.
 
 == Changelog ==
+
+= 0.1.8 =
+* Hero: stretches to the full window width even inside a boxed page column (like Slider Revolution's full-width sliders), without causing a horizontal scrollbar. Can be turned off per hero.
 
 = 0.1.7 =
 * Importer: text layers without their own alignment are left-aligned, as in Slider Revolution.

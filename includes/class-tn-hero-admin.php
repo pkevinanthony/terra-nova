@@ -146,6 +146,7 @@ class TN_Hero_Admin {
 		echo '</table><h3>' . esc_html__( 'Size', 'terra-nova' ) . '</h3><table class="form-table" role="presentation">';
 		echo $row( __( 'Height', 'terra-nova' ), $sel( 'height_mode', $d['height']['mode'], array( 'fullscreen' => __( 'Fill the screen below the header', 'terra-nova' ), 'auto' => __( 'Keep the design’s shape', 'terra-nova' ), 'fixed' => __( 'Fixed height', 'terra-nova' ) ) ) ); // phpcs:ignore
 		echo $row( __( 'Header to leave room for', 'terra-nova' ), $in( 'offset', $d['height']['offset'], 'class="large-text code"' ), __( 'CSS selector of the site header (fill-the-screen only).', 'terra-nova' ) ); // phpcs:ignore
+		echo $row( __( 'Full width', 'terra-nova' ), '<label><input type="checkbox" name="tn[stretch]" value="1"' . checked( ! empty( $d['stretch'] ), true, false ) . ' /> ' . esc_html__( 'Stretch to the full window width, even inside a boxed page column', 'terra-nova' ) . '</label>' ); // phpcs:ignore
 		echo $row( __( 'Fade text in', 'terra-nova' ), '<label><input type="checkbox" name="tn[animate]" value="1"' . checked( ! empty( $d['animate'] ), true, false ) . ' /> ' . esc_html__( 'Slide each line up into place when the page opens', 'terra-nova' ) . '</label>' ); // phpcs:ignore
 		echo '</table>';
 
@@ -222,6 +223,7 @@ class TN_Hero_Admin {
 			$d['height']['mode']     = in_array( $txt( 'height_mode' ), array( 'fullscreen', 'auto', 'fixed' ), true ) ? $txt( 'height_mode' ) : 'fullscreen';
 			$d['height']['offset']   = (string) $txt( 'offset' );
 			$d['animate']            = ! empty( $p['animate'] );
+			$d['stretch']            = ! empty( $p['stretch'] );
 			$d['filter']             = isset( TN_Hero::filters()[ (string) $txt( 'filter' ) ] ) ? (string) $txt( 'filter' ) : '';
 		}
 		foreach ( (array) ( $p['layers'] ?? array() ) as $n => $lp ) {
